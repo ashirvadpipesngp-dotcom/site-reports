@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Supervisor Daily Report</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f7f6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-bottom: 20px; }
+        .section-title { background: #f8f9fa; padding: 10px; font-weight: bold; margin-top: 20px; border-left: 5px solid #007bff; }
+        .row { display: flex; border-bottom: 1px solid #eee; padding: 8px 0; align-items: center; }
+        .label { flex: 1; font-weight: 600; color: #555; }
+        .input-field { flex: 1; }
+        input, textarea { width: 100%; border: 1px solid #ccc; padding: 8px; border-radius: 4px; box-sizing: border-box; }
+        .btn-group { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
+        button { padding: 12px; border: none; border-radius: 5px; cursor: pointer; color: white; flex: 1; font-weight: bold; font-size: 15px; min-width: 150px; }
+        .save-btn { background-color: #007bff; }
+        .pdf-btn { background-color: #6c757d; }
+        .whatsapp-btn { background-color: #25D366; }
+        .clear-btn { background-color: #dc3545; }
+
+        @media print { .btn-group { display: none; } body { background: white; padding: 0; } .container { box-shadow: none; border: none; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Site Supervisor Daily Report</h2>
+    <form id="reportForm">
+        <div class="row"><div class="label">Project Name</div><div class="input-field"><input type="text" id="project_name" name="project_name"></div></div>
+        <div class="row"><div class="label">Location</div><div class="input-field"><input type="text" id="location" name="location"></div></div>
+        <div class="row"><div class="label">Date</div><div class="input-field"><input type="date" id="date" name="date"></div></div>
+        <div class="row"><div class="label">Supervisor Name</div><div class="input-field"><input type="text" id="supervisor" name="supervisor"></div></div>
+
+        <div class="section-title">WORK PROGRESS</div>
+        <div class="row"><div class="label">Brick Work (CFT)</div><div class="input-field"><input type="number" id="brick" name="brick"></div></div>
+        <div class="row"><div class="label">Plaster (Sq Ft)</div><div class="input-field"><input type="number" id="plaster" name="plaster"></div></div>
+
+        <div class="section-title">DAILY EXPENSES</div>
+        <div class="row"><div class="label">Total Expense</div><div class="input-field"><input type="number" id="total_exp" name="total_exp"></div></div>
+
+        <div class="section-title">NOTES</div>
+        <textarea id="notes" name="notes" rows="4"></textarea>
+    </form>
+
+    <div class="btn-group">
+        <button type="button" class="save-btn" onclick="saveData()">Save Backup</button>
+        <button type="button" class="pdf-btn" onclick="window.print()">Download PDF</button>
+        <button type="button" class="whatsapp-btn" onclick="sendWhatsApp()">Submit via WhatsApp</button>
+        <button type="button" class="clear-btn" onclick="clearData()">Clear Data</button>
+    </div>
+</div>
+
+<script>
+    // Replace with your number (e.g., 919876543210)
+    const MY_PHONE_NUMBER = "YOUR_PHONE_NUMBER"; 
+
+    window.onload = () => {
+        const saved = JSON.parse(localStorage.getItem('siteReportData'));
+        if (saved) {
+            Object.keys(saved).forEach(key => {
+                const el = document.querySelector(`[name="${key}"]`);
+                if (el) el.value = saved[key];
+            });
+        }
+    };
+
+    function saveData() {
+        const data = {};
+        new FormData(document.getElementById('reportForm')).forEach((v, k) => data[k] = v);
+        localStorage.setItem('siteReportData', JSON.stringify(data));
+        alert("Report saved locally!");
+    }
+
+    function sendWhatsApp() {
+        saveData(); // Save first
+        
+        const project = document.getElementById('project_name').value;
+        const loc = document.getElementById('location').value;
+        const date = document.getElementById('date').value;
+        const sup = document.getElementById('supervisor').value;
+        const brick = document.getElementById('brick').value;
+        const plaster = document.getElementById('plaster').value;
+        const exp = document.getElementById('total_exp').value;
+        const notes = document.getElementById('notes').value;
+
+        const message = `*SITE DAILY REPORT*%0A---------------------------%0A*Project:* ${project}%0A*Location:* ${loc}%0A*Date:* ${date}%0A*Supervisor:* ${sup}%0A%0A*WORK PROGRESS*%0A- Brick Work: ${brick} CFT%0A- Plaster: ${plaster} Sq Ft%0A%0A*EXPENSES*%0A- Total: ₹${exp}%0A%0A*NOTES*%0A${notes}`;
+
+        const url = `https://wa.me{MY_PHONE_NUMBER}?text=${message}`;
+        window.open(url, '_blank').focus();
+    }
+
+    function clearData() {
+        if(confirm("Are you sure?")) {
+            localStorage.removeItem('siteReportData');
+            document.getElementById('reportForm').reset();
+        }
+    }
+</script>
+
+</body>
+</html>
